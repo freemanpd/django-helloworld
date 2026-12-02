@@ -7,7 +7,7 @@ jobs:
     docker:
       # specify the version you desire here
       # use `-browsers` prefix for selenium tests, e.g. `3.6.1-browsers`
-      - image: circleci/python:3.7.4
+      - image: cimg/python:3.13
 
       # Specify service dependencies here if necessary
       # CircleCI maintains a library of pre-built images
@@ -22,9 +22,9 @@ jobs:
       # Download and cache dependencies
       - restore_cache:
           keys:
-            - v1-dependencies-{{ checksum "requirements.txt" }}
+            - v2-python313-dependencies-{{ checksum "requirements.txt" }}
             # fallback to using the latest cache if no exact match is found
-            - v1-dependencies-
+            - v2-python313-dependencies-
 
       - run:
           name: install dependencies
@@ -36,7 +36,7 @@ jobs:
       - save_cache:
           paths:
             - ./venv
-          key: v1-dependencies-{{ checksum "requirements.txt" }}
+          key: v2-python313-dependencies-{{ checksum "requirements.txt" }}
 
       # run tests!
       # this example uses Django's built-in test-runner
@@ -48,9 +48,7 @@ jobs:
           command: |
             . venv/bin/activate
             python manage.py test
-      - run: sudo pip install coverage flake8 pytest
-      #- run: flake8 . --count --select=E901,E999,F821,F822,F823 --show-source --statistics
-      - run: flake8 . --count --exit-zero --max-complexity=10 --max-line-length=127 --statistics
+      - run: venv/bin/flake8 . --count --exit-zero --max-complexity=10 --max-line-length=127 --statistics
       #- run: pipenv check
       #- run: pytest
 
